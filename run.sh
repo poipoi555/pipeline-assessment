@@ -7,6 +7,6 @@ set -e
 echo "## Running src/main"
 
 # Run the entry point
-python3 -m src/main.py
+python3 -m src/main
 
 
