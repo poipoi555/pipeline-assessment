@@ -5,6 +5,7 @@ Name: Zhang Yuanyu
 NRIC: T0425671E
 
 ## b. Overview of submitted folder and folder structure
+```
 aiap21-zhang-yuanyu-671e/
 ├── .github/
 │   └── workflows
@@ -20,6 +21,7 @@ aiap21-zhang-yuanyu-671e/
 └── requirements.txt
 └── README.md
 └── run.sh
+```
 
 
 ## c. Instructions for executing the pipeline and modifying any parameters
