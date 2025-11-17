@@ -1,8 +1,8 @@
-from .load_data import load_data
-from .clean_data import clean_data
-from .feature_engineering import add_features
-from .preprocess import process
-from .train_models import train_model
+from load_data import load_data
+from clean_data import clean_data
+from feature_engineering import add_features
+from preprocess import process
+from train_models import train_model
 
 import pandas as pd
 import os
