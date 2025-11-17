@@ -7,6 +7,6 @@ set -e
 echo "## Running src/main"
 
 # Run the entry point
-/opt/anaconda3/bin/python -m src.main
+python3 -m src/main.py
 
 
