@@ -79,24 +79,23 @@ param_grid = {
 ```
 
 ## d. Description of logical steps/flow of the pipeline
-1. run.sh → main.py
+**1. run.sh → main.py**
 The pipeline starts with run.sh, which calls:
 ```bash
 src/main.py
 ```
 to enter the main script of the pipeline.
 
-2. main.py → load_data.py
+**2. main.py → load_data.py**
 main.py loads the dataset by calling:
 ```python
 df = load_data(path_to_database, table_name)
 ```
-This: 
 - Reads gas_monitoring.db
 - Retrieves the gas_monitoring table
 - Returns a pd.DataFrame
 
-3. main.py → clean_data.py
+**3. main.py → clean_data.py**
 main.py cleans the df returned from load_data.py by calling:
 ```python
 df = clean_data(df)
@@ -109,7 +108,7 @@ This handles:
 - Blank values in categorical columns by giving them a new 'unknown' value
 - Returns a cleaned DataFrame.
 
-4. main.py → feature_engineering.py
+**4. main.py → feature_engineering.py**
 main.py adds additional useful features to the df returned from clean_data.py by calling:
 ```python
 df = add_features(df)
@@ -118,15 +117,14 @@ This creates engineered features noted to be useful predictors from EDA:
 - Mean metal oxide values
 - Returns a DataFrame with new features added.
 
-5. main.py → split()
+**5. main.py → split()**
 main.py splits the df returned from feature_engineering.py into training and testing sets, using stratified sampling based on Activity Level to prevent class imbalance:
 ```python
 train_set, test_set = split(df)
 ```
-This:
 - Returns a training DataFrame & testing DataFrame.
 
-6. main.py → preprocess.py
+**6. main.py → preprocess.py**
 main.py builds a preprocessing pipeline:
 ```python
 preprocessor = process(df)
@@ -136,7 +134,7 @@ Preprocessing includes:
 - Categorical features: one-hot encoding
 - Returns a sklearn ColumnTransformer pipeline.
 
-7. main.py → train_models.py
+**7. main.py → train_models.py**
 main.py trains and evaluates all machine learning models, using the test/train sets from Step 5 and the ColumnTransformer pipeline from Step 6:
 ```python
 best_model_name, best_acc, best_est, results = train_model(X_train, y_train, X_test, y_test, preprocessor)
@@ -150,11 +148,11 @@ Returns:
 - Best estimator pipeline
 - Results for all models
 
-8. Final output
+**8. Final output**
 At the end of execution, the pipeline prints:
-1. Best model selected
-2. Test accuracy
-3. All model performance results
+- Best model selected
+- Test accuracy
+- All model performance results
 
 
 ## e. Overview of key findings from the EDA conducted in Task 1 and the choices made in the pipeline based on these findings
@@ -170,19 +168,19 @@ Some Temperature and Humidity readings were unrealistic (outside of plausible ra
 
 ### Different ranges of feature distributions
 Numeric attributes had different ranges (eg. Temperature 0-50 vs MetalOxideSensor_Unit2 550-900).
-#### Pipeline: preprocess.py - 
+#### Choices made in pipeline: preprocess.py - 
 - Standardizes the ranges of different numeric attributes using StandardScaler, so each attribute contributes equally to the final model.
 
 ### Multiple attributes for metal oxide and CO2 sensors
 MetalOxideSensor units displayed positive correlations, indicating that they capture similar patterns. 
 CO2 sensors displayed negative correlation, indicating that they behave differently and capture unique information independent of each other. As such, both CO2 sensor attributes were retained as separate attributes. 
-#### Pipeline: feature_engineering.py - 
+#### Choices made in pipeline: feature_engineering.py - 
 - Added a new attribute 'Mean_MetalOxideSensor' to represent the metal oxide sensors as a whole.
 
 
 ### Target variable (Activity Level) not perfectly balanced 
 Low Activity makes up around 50% of total Activity Level records, while High Activity makes up about 10%. This might bias the models towards predicting Low Activity. 
-#### Pipeline: train_models.py -
+#### Choices made in pipeline: train_models.py -
 - Logistic Regression and Random Forest are trained with class_weight="balanced".
 - f1_macro is used as the main metric to weigh all classes in Activity Level equally.
 
@@ -193,26 +191,26 @@ Low Activity makes up around 50% of total Activity Level records, while High Act
 | Feature Group / Feature                        | Processing                                                                 |
 |------------------------------------------------|----------------------------------------------------------------------------|
 | Time of Day, CO_GasSensor, Ambient Light Level | One-Hot Encoded                                                            |
-| Temperature                                    | Unrealistic values → set to NaN → Median imputation → StandardScaler      |
-| Humidity                                       | Unrealistic values → set to NaN → Median imputation → StandardScaler      |
-| CO2_InfraredSensor, CO2_ElectroChemicalSensor  | Median imputation → StandardScaler                                         |
-| MetalOxideSensor_Unit1–4                       | Median imputation → StandardScaler → Engineered feature Mean_MetalOxideSensor |
+| Temperature                                    | Unrealistic values set to NaN, Median imputation, StandardScaler           |
+| Humidity                                       | Unrealistic values set to NaN, Median imputation, StandardScaler           |
+| CO2_InfraredSensor, CO2_ElectroChemicalSensor  | Median imputation, StandardScaler                                          |
+| MetalOxideSensor_Unit1–4                       | Median imputation, StandardScaler, Engineered feature Mean_MetalOxideSensor |
 | Session ID                                     | Dropped                                                                    |
-| HVAC Operation Mode                            | Naming cleaned → One-Hot Encoded                                          |
-| Activity Level (target)                        | Cleaned for consistency → used as labels (no transformation)              |
+| HVAC Operation Mode                            | Naming cleaned, One-Hot Encoded                                            |
+| Activity Level (target)                        | Naming cleaned, used as labels (no transformation)                         |
 ```
 
 ## g. Explanation of choice of models  
 
 Since the target variable (Activity Level) is a categorical attribute and the data is structured, models suited for structured data and are able to predict a categorical outcome were selected. 3 models were selected for the pipeline:
 
-1. Logistic Regression
+1. Logistic Regression: 
 Serves as a simple, interpretable baseline. class_weight="balanced" was used to handle imbalances in Activity Level's categories, to prevent models from skewing towards predicting the majority class.
 
-2. Random Forest Classifier
+2. Random Forest Classifier: 
 Better at handling outliers and noise, which was present in the sensor data. Like the logistic regression model, it used class_weight="balanced" to prevent bias towards Activity Level's majority category. 
 
-3. Gradient Boosting Classifier
+3. Gradient Boosting Classifier: 
 Higher predictive accuracy, but more sensitive to outliers as compared to Random Forest. However, stronger predictive accuracy could make it outperform Random Forest, hence it was included. 
 
 These models cover a spectrum from simple and interpretable models (Logistic Regression) to more powerful and non-linear models that can handle messier patterns (Random Forest & Gradient Boosting). GridSearchCV was also used for all three to ensure a fair comparison with tuned hyperparameters.
@@ -226,6 +224,7 @@ Best Random Forest model's parameters:
 - 'max_features': None
 - 'min_samples_split': 5
 - 'n_estimators': 200
+
 This Random Forest model is able to correctly predict 69.7% of cases, and is the best model for predicting residents' activity level in this dataset. 
 
 Each model was wrapped in a Pipeline including 1. the preprocessing pipeline from preprocess.py, 2. the model. 
