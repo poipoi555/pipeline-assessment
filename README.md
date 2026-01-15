@@ -1,12 +1,12 @@
-# README for aiap21-zhang-yuanyu-671e
+# README
 
 ## a. Full Name & NRIC
-Name: Zhang Yuanyu
-NRIC: T0425671E
+Name: -
+NRIC: -
 
 ## b. Overview of submitted folder and folder structure
 ```
-aiap21-zhang-yuanyu-671e/
+/
 ├── .github/
 │   └── workflows
 │       ├── github-actions.yml
@@ -136,7 +136,7 @@ Preprocessing includes:
 - Categorical features: one-hot encoding
 - Returns a sklearn ColumnTransformer pipeline.
 
-**7. main.py → train_models.py**
+**7. main.py → train_models.py** 
 main.py trains and evaluates all machine learning models, using the test/train sets from Step 5 and the ColumnTransformer pipeline from Step 6:
 ```python
 best_model_name, best_acc, best_est, results = train_model(X_train, y_train, X_test, y_test, preprocessor)
