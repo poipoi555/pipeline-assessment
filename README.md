@@ -1,8 +1,8 @@
 # README
 
-## a. Full Name & NRIC
-Name: -
-NRIC: -
+## a. Overview
+The purpose of this project is to build a predictive model for determining health of elderly residents. This is done by predicting residents' activity level, based on several environmental features. 
+
 
 ## b. Overview of submitted folder and folder structure
 ```
